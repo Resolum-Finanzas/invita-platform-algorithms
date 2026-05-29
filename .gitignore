@@ -25,3 +25,4 @@ env/
 # .env files
 development.env
 production.env
+app/config.py
