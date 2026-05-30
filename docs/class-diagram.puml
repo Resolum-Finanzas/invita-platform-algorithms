@@ -379,21 +379,21 @@ package "Analytics Bounded Context" #A8A9F7 {
 
       class FrenchMethodAlgorithm {
         ' C = P * [(r * (1 + r)^n)) / ((1 + r)^n - 1))]
-        +calculate_period_fee(credit_price, tea, total_number_fee): float
-        ' In = CIn-1 * r [Period interest = Previous balances * credit interest rate]
+        +calculate_period_fee(financed_amount, tea, total_number_periods): float
+        ' In = CIn-1 * r [Period interest = Previous balance * credit interest rate]
         +calculate_interest_for_period(previous_balance, tea, previous_period_interest): float
         ' An = Cn - In [Amortization = Period fee - Period interest]
         +calculate_amortization_for_period(period_fee, interest_of_period): float
+        ' CAn = CAn-1 + An [Amortized capital = Previous amortized capital + Amortization of the period] (not so necessary)
+        +calculate_amortized_capital_for_period(previous_amortized, amortization_of_period): float
         ' CIn = CIn-1 - An [Period balance = Previous balance - Amortization of the period]
         +calculate_balance_for_period(previous_balance, amortization_of_period): float
-        ' CAn = CAn-1 + An [Amortized capital = Previous amortized capital + Amortization of the period]
-        +calculate_amortized_capital_for_period(previous_amortized, amortization_of_period): float
         ' Balloon = S * Balloon percentage [Balloon payment = Financed amount (Start of the period) * Balloon payment percentage]
         +calculate_balloon_fee(financed_amount, balloon_payment_percentage): float
       }
 
       class InsuranceAlgorithm {
-        ' TDA = td * 12 [Mortgage protection annual = mortgage protection monthly * 12]
+        ' TDA = td * 12 [Mortgage protection annual = mortgage protection rate monthly * 12]
         ' d = (TDA * days) / (360) [Mortgage protection factor = (mortgage protection annual * payment frequency in days) / (360)]
         +calculate_mortgage_protection_factor(mortgage_protection_monthly, payment_frequency_in_days): float
         ' Sd = S * d [Mortgage protection insurance for the period = Financed amount (Start of the period)) * Mortgage protection factor]
@@ -403,8 +403,9 @@ package "Analytics Bounded Context" #A8A9F7 {
       }
 
       class GracePeriodAlgorithm {
-        ' PG = (S0 * TEM) [Partial Grace Monthly Payment = Financed amount (Start of the period) * Monthly effective rate]
-        +calculate_partial_grace_for_monthly_period(financed_amount, interest): float
+        ' PG = (S0 * TEM) [Partial Grace Monthly Payment = Financed amount (Start of the period) * Monthly effective rate (convert to TEM from TEA)]
+        ' Additional will be needed the months of grace period fo calculation of french method without the months of the grace period
+        +calculate_partial_grace_for_monthly_period(financed_amount, tea): float
         ' S1 = S1 * (1 + TEM)^g [New financed amount at the end of the grace period = Financed amount * (1 + Monthly effective rate)^number of months of grace period]
         +calculate_total_grace_period_amount(financed_amount, interest, grace_period_months): float
       }
